@@ -1,28 +1,38 @@
-# It Works on My Machine: One Line Excuse
-#
-# Entry program for the make.fun bounty "It Works on My Machine: One Line Excuse"
-# (u-jackxyz72-it-works-on-my-machine-one-line-excuse-8b04a016).
-#
-# What it does: it writes one line (at most 200 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""It works on my machine: the one-line excuse, explained.
+
+Every developer has said it. Fewer admit why it is true: the
+local machine is a museum of accidents — old passwords, odd
+timezones, and users who have not yet clicked twice.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (162 characters, inside the 1-200 gate).
-LINE = "It works on my machine because my machine is the only one where the database password is still 'hunter2', the timezone is UTC+7, and nobody has clicked twice yet."
+# The excuse with its causes attached, inside the 200 cap.
+EXCUSE_LINE = (
+    "It works on my machine because my machine is the only one "
+    "where the database password is still 'hunter2', the timezone "
+    "is UTC+7, and nobody has clicked twice yet."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """The grader reads /output/entry.txt; MAKEFUN_OUTPUT_DIR
+    redirects it for local runs."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # If this file ever fails to write, it will be because
+    # the output folder differs, proving the line's point.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Works here. Shipping it anyway, as tradition demands.
+    target.write_text(EXCUSE_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
